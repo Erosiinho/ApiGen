@@ -101,7 +101,7 @@ func (g *ProjectGenerator) generateGoMod() string {
 	return fmt.Sprintf(`module %s
 
 go %s
-`, strings.ToLower(g.ApiConfig.Name), g.ApiConfig.Version)
+`, strings.ToLower(g.ApiConfig.Name), g.MainConfig.GoVersion)
 }
 
 func (g *ProjectGenerator) generateMain() string {
