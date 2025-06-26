@@ -105,6 +105,28 @@ go %s
 }
 
 func (g *ProjectGenerator) generateMain() string {
+	swaggerAnnotations := g.generateSwaggerGlobalAnnotations()
+
 	result, _ := g.executeTemplate(data.Main, g.MainConfig)
-	return result
+
+	return swaggerAnnotations + result
+}
+
+func (g *ProjectGenerator) generateSwaggerGlobalAnnotations() string {
+	var builder strings.Builder
+
+	builder.WriteString(fmt.Sprintf("// Package main %s\n", g.ApiConfig.Name))
+	builder.WriteString("//\n")
+	builder.WriteString(fmt.Sprintf("// @title %s API\n", g.ApiConfig.Name))
+	builder.WriteString(fmt.Sprintf("// @version %s\n", g.ApiConfig.Version))
+	builder.WriteString(fmt.Sprintf("// @description This is the %s API server.\n", g.ApiConfig.Name))
+	builder.WriteString("// @host localhost:8080\n")
+	builder.WriteString(fmt.Sprintf("// @BasePath %s\n", g.ApiConfig.BasePath))
+	builder.WriteString("//\n")
+	builder.WriteString("// @securityDefinitions.apikey ApiKeyAuth\n")
+	builder.WriteString("// @in header\n")
+	builder.WriteString("// @name Authorization\n")
+	builder.WriteString("\n")
+
+	return builder.String()
 }

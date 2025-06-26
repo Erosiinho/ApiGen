@@ -18,5 +18,6 @@ func NewPackageManager() *PackageManager {
 		Strconv:        strConvPackage,
 		Dotenv:         envPackage,
 		Log:            logPackage,
+		Swagger:        swaggerPackage,
 	}
 }

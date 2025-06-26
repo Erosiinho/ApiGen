@@ -20,21 +20,24 @@ import (
 		builder.WriteString(fmt.Sprintf("\t\"%s/internal/models\"\n", projectName))
 	}
 
-	builder.WriteString(")\n\n")
+	builder.WriteString(")\n\n" +
+		"var _ = strconv.Itoa" +
+		"\n\n")
 
 	for _, group := range g.ApiConfig.Groups {
 		for _, route := range group.Routes {
-			builder.WriteString(g.generateHandler(route))
+			builder.WriteString(g.generateHandler(route, group.Name, group.Prefix))
 		}
 	}
 
 	return builder.String()
 }
 
-func (g *ProjectGenerator) generateHandler(route config.Route) string {
+func (g *ProjectGenerator) generateHandler(route config.Route, groupName string, groupPrefix string) string {
 	var builder strings.Builder
 
-	builder.WriteString(fmt.Sprintf("// %s %s\n", route.Handler, route.Description))
+	swaggerComments := g.generateSwaggerComments(route, groupName, groupPrefix)
+	builder.WriteString(swaggerComments)
 	builder.WriteString(fmt.Sprintf("func %s(c echo.Context) error {\n", route.Handler))
 
 	if len(route.Params) > 0 {
@@ -92,5 +95,53 @@ func (g *ProjectGenerator) generateHandler(route config.Route) string {
 	}
 
 	builder.WriteString("}\n\n")
+	return builder.String()
+}
+
+func (g *ProjectGenerator) generateSwaggerComments(route config.Route, groupName string, groupPrefix string) string {
+	var builder strings.Builder
+
+	// Titre et description
+	builder.WriteString(fmt.Sprintf("// %s godoc\n", route.Handler))
+	builder.WriteString(fmt.Sprintf("// @Summary %s\n", route.Description))
+	builder.WriteString(fmt.Sprintf("// @Description %s\n", route.Description))
+	builder.WriteString(fmt.Sprintf("// @Tags %s\n", strings.Title(groupName)))
+
+	// Content types
+	if route.Body != "" {
+		builder.WriteString("// @Accept json\n")
+	}
+	builder.WriteString("// @Produce json\n")
+
+	// Paramètres
+	for paramName, paramType := range route.Params {
+		builder.WriteString(fmt.Sprintf("// @Param %s path %s true \"%s\"\n",
+			paramName, g.convertTypeToSwagger(paramType), strings.Title(paramName)))
+	}
+
+	// Query parameters
+	for queryName, query := range route.Query {
+		builder.WriteString(fmt.Sprintf("// @Param %s query %s false \"%s\"\n",
+			queryName, g.convertTypeToSwagger(query.Type), strings.Title(queryName)))
+	}
+
+	// Body parameter
+	if route.Body != "" {
+		builder.WriteString(fmt.Sprintf("// @Param request body models.%s true \"Request body\"\n", route.Body))
+	}
+
+	// Responses
+	for key, resp := range route.Response {
+		if resp.Type == "Error" {
+			builder.WriteString(fmt.Sprintf("// @Failure %s {object} models.%s\n", key, resp.Type))
+		} else {
+			builder.WriteString(fmt.Sprintf("// @Success %s {object} models.%s\n", key, resp.Type))
+		}
+	}
+
+	// Router
+	fullPath := groupPrefix + route.Path
+	builder.WriteString(fmt.Sprintf("// @Router %s [%s]\n", fullPath, strings.ToLower(route.Method)))
+
 	return builder.String()
 }

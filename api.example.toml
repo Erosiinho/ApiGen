@@ -7,7 +7,7 @@ middlewares = ["logger", "recovery"]
 prefix = "/users"
 middlewares = ["auth"]
 routes = [
-    "GET /:id -> GetUser | params:{id:int,name:string} | query:{platform:string,filter:string} | 200:User,404:Error",
+    "GET /:id -> GetUser | 200:User,404:Error",
     "POST / -> CreateUser | body:CreateUserRequest | 201:User,400:Error"
 ]
 

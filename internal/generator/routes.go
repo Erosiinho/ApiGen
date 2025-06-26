@@ -13,13 +13,19 @@ func (g *ProjectGenerator) generateRoutes() string {
 
 import (
 	"%s"
-`, g.MainConfig.Packages.Echo))
+	"%s"
+`, g.MainConfig.Packages.Echo, g.MainConfig.Packages.Swagger))
 	builder.WriteString(fmt.Sprintf("\t\"%s/internal/config\"\n", projectName))
 	builder.WriteString(fmt.Sprintf("\t\"%s/internal/handlers\"\n", projectName))
 	builder.WriteString(fmt.Sprintf("\t\"%s/internal/middleware\"\n", projectName))
+	builder.WriteString(fmt.Sprintf("\t_ \"%s/docs\" // Import generated docs\n", projectName))
 	builder.WriteString(")\n\n")
 
 	builder.WriteString("func SetupRoutes(e *echo.Echo, cfg *config.Config) {\n")
+
+	builder.WriteString("\t// Swagger documentation\n")
+	builder.WriteString("\te.GET(\"/swagger/*\", echoSwagger.WrapHandler)\n\n")
+
 	builder.WriteString(fmt.Sprintf("\t// Groupe API principal avec le base path: %s\n", g.ApiConfig.BasePath))
 	builder.WriteString(fmt.Sprintf("\tapi := e.Group(\"%s\")\n\n", g.ApiConfig.BasePath))
 
@@ -53,6 +59,21 @@ import (
 
 	builder.WriteString("}\n")
 	return builder.String()
+}
+
+func (g *ProjectGenerator) convertTypeToSwagger(goType string) string {
+	switch goType {
+	case "int":
+		return "integer"
+	case "string":
+		return "string"
+	case "bool":
+		return "boolean"
+	case "float64":
+		return "number"
+	default:
+		return "string"
+	}
 }
 
 func (g *ProjectGenerator) generateMiddleware() string {

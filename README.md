@@ -51,7 +51,12 @@ Error = "message:string,code:int"
 
 ## 🛠️ Installation & Usage
 
-### 1. Build the executable
+### 1. Install dependencies
+```bash
+go mod tidy
+```
+
+### 2. Build the executable
 
 #### Linux/macOS:
 ```bash
@@ -63,7 +68,7 @@ go build -o ApiGen cmd/main.go
 go build -o ApiGen.exe cmd/main.go
 ```
 
-### 2. Generate your Echo server
+### 3. Generate your Echo server
 
 ```bash
 # Linux
@@ -73,14 +78,24 @@ go build -o ApiGen.exe cmd/main.go
 ApiGen.exe -config <file.toml> -output <output>.zip
 ```
 
-### 3. Extract and setup the generated server
+### 4. Extract the generated server
 
 ```bash
 # Unzip the generated project
 unzip output/<output.zip>
 cd <output>
+```
 
-# Install dependencies and run
+### 5. Generate swagger documentation
+
+```bash
+go get -u github.com/swaggo/swag
+swag init
+```
+The swagger documentation is accessible at: http://localhost:8080/swagger/index.html
+
+### 6. Fetch dependencies & run server
+```bash
 go mod tidy
 go run main.go
 ```
@@ -92,6 +107,7 @@ The generated project includes:
 ```
 your-api/
 ├── main.go                   # Entrypoint
+├── docs/                     # Swagger docs
 ├── internal/
 │   ├── config/               # Configuration
 │   ├── models/               # Types & structures
