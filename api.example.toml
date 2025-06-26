@@ -1,0 +1,25 @@
+name = "MyAPI"
+version = "1.0.0"
+basePath = "/api/v1"
+middlewares = ["logger", "recovery"]
+
+[groups.users]
+prefix = "/users"
+middlewares = ["auth"]
+routes = [
+    "GET /:id -> GetUser | params:{id:int,name:string} | query:{platform:string,filter:string} | 200:User,404:Error",
+    "POST / -> CreateUser | body:CreateUserRequest | 201:User,400:Error"
+]
+
+[groups.auth]
+prefix = "/auth"
+routes = [
+    "POST /login -> Login | body:LoginRequest | 200:AuthToken,401:Error"
+]
+
+[types]
+User = "id:int,name:string,email:string"
+CreateUserRequest = "name:string,email:string"
+LoginRequest = "email:string,password:string"
+AuthToken = "access_token:string,expires_in:int"
+Error = "message:string,code:int"
