@@ -1,22 +1,20 @@
 # ApiGen
-
 ApiGen is a code generator that automatically creates a complete REST API skeleton based on the Echo framework (Golang) from a simple TOML configuration file.
 
 ## 🚀 Features
-
 - **Automatic generation** of routes, middlewares, types, responses, and documentation
 - **Echo framework** integration
 - **TOML-based configuration** for easy setup
 - **Complete project structure** ready to use
 - **Built-in documentation** generation
+- **Docker support** for easy deployment and development
 
 ## 📋 Prerequisites
-
-- Go 1.24
+- Go 1.24+ (for local development)
+- Docker & Docker Compose (for containerized usage)
 - Basic knowledge of Go and REST APIs
 
 ## ⚙️ Configuration
-
 Create a TOML configuration file to define your API structure. The configuration supports global settings, route groups, and type definitions.
 
 ```toml
@@ -34,6 +32,7 @@ routes = [
     "GET /:id -> GetUser | params:{id:int} | query:{platform:string} | 200:User,404:Error",
     "POST / -> CreateUser | body:CreateUserRequest | 201:User,400:Error"
 ]
+
 [groups.auth]
 prefix = "/auth"
 routes = [
@@ -51,59 +50,102 @@ Error = "message:string,code:int"
 
 ## 🛠️ Installation & Usage
 
-### 1. Install dependencies
+### 🐳 Method 1: Docker (Recommended)
+
+#### Quick Start
+```bash
+# 1. Create necessary directories
+mkdir -p config generated
+
+# 2. Copy your configuration file
+cp api.example.toml config/api.toml
+
+# 3. Build and start with Docker Compose
+docker compose up --build -d
+```
+
+Your generated API will be available at:
+- **API**: http://localhost:8081
+- **Swagger Documentation**: http://localhost:8081/swagger/index.html
+- **Generated Project**: `./generated/myapi/`
+
+#### Docker Environment Variables
+You can customize the generation process using environment variables in `docker-compose.yml`:
+
+```yaml
+environment:
+  - CONFIG_FILE=api.toml      # Your TOML config file name
+  - OUTPUT_NAME=myapi         # Generated project name
+```
+
+---
+
+### 🖥️ Method 2: Local Development
+
+#### 1. Install dependencies
 ```bash
 go mod tidy
 ```
 
-### 2. Build the executable
-
-#### Linux/macOS:
+#### 2. Build the executable
+**Linux/macOS:**
 ```bash
 go build -o ApiGen cmd/main.go
 ```
 
-#### Windows:
+**Windows:**
 ```bash
 go build -o ApiGen.exe cmd/main.go
 ```
 
-### 3. Generate your Echo server
-
+#### 3. Generate your Echo server
 ```bash
-# Linux
+# Linux/macOS
 ./ApiGen -config <file.toml> -output <output.zip>
 
 # Windows
 ApiGen.exe -config <file.toml> -output <output>.zip
 ```
 
-### 4. Extract the generated server
-
+#### 4. Extract the generated server
 ```bash
 # Unzip the generated project
 unzip output/<output.zip>
 cd <output>
 ```
 
-### 5. Generate swagger documentation
-
+#### 5. Generate swagger documentation
 ```bash
-go get -u github.com/swaggo/swag
+go get -u github.com/swaggo/swag/cmd/swag
 swag init
 ```
-The swagger documentation is accessible at: http://localhost:8080/swagger/index.html
 
-### 6. Fetch dependencies & run server
+#### 6. Fetch dependencies & run server
 ```bash
 go mod tidy
 go run main.go
 ```
 
+The swagger documentation is accessible at: http://localhost:8080/swagger/index.html
+
 ## 📁 Project Structure
 
-The generated project includes:
+### Generator Structure
+```
+apigen/
+├── Dockerfile               # Docker configuration
+├── docker-compose.yml       # Docker Compose setup
+├── docker-build.sh          # Docker build script
+├── BuildAndStart.sh         # Local build script
+├── config/                  # Configuration files (Docker)
+│   └── api.toml             # Your API configuration
+├── generated/               # Generated projects (Docker output)
+└── cmd/
+    └── main.go              # Generator entrypoint
+```
 
+### Generated Project Structure
+The generated project includes:
 ```
 your-api/
 ├── main.go                   # Entrypoint
@@ -114,6 +156,6 @@ your-api/
 │   ├── handlers/             # Routes handlers
 │   ├── middleware/           # Custom middlewares
 │   └── routes/               # Routes configuration
-├── .env.example              # Env variables
-└── README.md
+├── .env.example              # Environment variables
+└── README.md                 # Project documentation
 ```

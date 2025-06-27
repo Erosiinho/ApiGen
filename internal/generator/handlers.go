@@ -77,6 +77,13 @@ func (g *ProjectGenerator) generateHandler(route config.Route, groupName string,
 	}
 	builder.WriteString("\t// TODO: Implement business logic here\n\n")
 
+	for paramName := range route.Params {
+		builder.WriteString(fmt.Sprintf("\t_ = %s\n", paramName))
+	}
+	for queryName := range route.Query {
+		builder.WriteString(fmt.Sprintf("\t_ = %s\n", queryName))
+	}
+
 	if len(route.Response) > 0 {
 		for statusCode, response := range route.Response {
 			if statusCode == "200" || statusCode == "201" {
@@ -135,7 +142,11 @@ func (g *ProjectGenerator) generateSwaggerComments(route config.Route, groupName
 		if resp.Type == "Error" {
 			builder.WriteString(fmt.Sprintf("// @Failure %s {object} models.%s\n", key, resp.Type))
 		} else {
-			builder.WriteString(fmt.Sprintf("// @Success %s {object} models.%s\n", key, resp.Type))
+			prefix := ""
+			if resp.IsArray {
+				prefix = "[]"
+			}
+			builder.WriteString(fmt.Sprintf("// @Success %s {object} %smodels.%s\n", key, prefix, resp.Type))
 		}
 	}
 

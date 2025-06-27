@@ -66,6 +66,7 @@ type QueryParam struct {
 type ResponseSchema struct {
 	Type        string `json:"type"`
 	Description string `json:"description"`
+	IsArray     bool   `json:"isArray"`
 }
 
 type TypeDef map[string]string

@@ -21,7 +21,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Lire le fichier de configuration
 	configData, err := os.ReadFile(*configFile)
 	if err != nil {
 		log.Fatalf("Error reading config file: %v", err)
@@ -34,13 +33,11 @@ func main() {
 		log.Fatalf("Error parsing config TOML: %v", err)
 	}
 
-	// Déterminer le nom du fichier de sortie
 	outputFile := *output
 	if outputFile == "" {
 		outputFile = fmt.Sprintf("%s.zip", apiConfig.Name)
 	}
 
-	// Générer le projet
 	g := generator.NewProjectGenerator(&apiConfig)
 	if err := g.Generate(outputFile); err != nil {
 		log.Fatalf("Error generating project: %v", err)

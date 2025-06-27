@@ -1,4 +1,4 @@
-name = "MyAPI"
+name = "myApi"
 version = "1.0.0"
 basePath = "/api/v1"
 middlewares = ["logger", "recovery"]
@@ -17,9 +17,20 @@ routes = [
     "POST /login -> Login | body:LoginRequest | 200:AuthToken,401:Error"
 ]
 
+[groups.posts]
+prefix = "/posts"
+middlewares = ["auth"]
+routes = [
+    "POST / -> CreatePost | body:PostRequest | 201:Post,400:Error",
+    "GET /  -> GetPosts | query:{title:string} | 200:Post[],400:Error",
+    "GET /:id  -> GetPost | params:{id:int} | 200:Post, 404:Error"
+]
+
 [types]
 User = "id:int,name:string,email:string"
 CreateUserRequest = "name:string,email:string"
 LoginRequest = "email:string,password:string"
 AuthToken = "access_token:string,expires_in:int"
 Error = "message:string,code:int"
+PostRequest = "title:string,description:string"
+Post = "id:int,title:string,description:string,date:string"

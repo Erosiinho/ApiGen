@@ -53,7 +53,7 @@ func (g *ProjectGenerator) Generate(outputPath string) error {
 	}
 
 	for filePath, content := range files {
-		fullPath := filepath.Join(projectName, filePath)
+		fullPath := filepath.Join(g.ApiConfig.Name, filePath)
 		if err := g.addFileToZip(zipWriter, fullPath, content); err != nil {
 			return fmt.Errorf("failed to add file %s: %w", filePath, err)
 		}

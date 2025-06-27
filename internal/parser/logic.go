@@ -161,13 +161,24 @@ func parseResponses(str string) map[string]config.ResponseSchema {
 		if len(kv) == 2 {
 			code := strings.TrimSpace(kv[0])
 			typeName := strings.TrimSpace(kv[1])
-			result[code] = config.ResponseSchema{
+
+			isArray := false
+			if strings.HasSuffix(typeName, "[]") {
+				isArray = true
+				typeName = strings.TrimSuffix(typeName, "[]")
+			}
+
+			schema := config.ResponseSchema{
 				Type:        typeName,
 				Description: fmt.Sprintf("Response %s", code),
 			}
+
+			if isArray {
+				schema.IsArray = true
+			}
+			result[code] = schema
 		}
 	}
-
 	return result
 }
 
