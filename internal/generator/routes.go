@@ -17,7 +17,7 @@ import (
 `, g.MainConfig.Packages.Echo, g.MainConfig.Packages.Swagger))
 	builder.WriteString(fmt.Sprintf("\t\"%s/internal/config\"\n", projectName))
 	builder.WriteString(fmt.Sprintf("\t\"%s/internal/handlers\"\n", projectName))
-	builder.WriteString(fmt.Sprintf("\t\"%s/internal/middleware\"\n", projectName))
+	builder.WriteString(fmt.Sprintf("\t\"%s/internal/middlewares\"\n", projectName))
 	builder.WriteString(fmt.Sprintf("\t_ \"%s/docs\" // Import generated docs\n", projectName))
 	builder.WriteString(")\n\n")
 

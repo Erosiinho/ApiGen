@@ -20,10 +20,16 @@ func ParseTomlConfig(data []byte, apiConfig *config.Api) error {
 	apiConfig.BasePath = tomlConfig.BasePath
 	apiConfig.Middlewares = tomlConfig.Middlewares
 	apiConfig.Types = make(map[string]config.TypeDef)
+	apiConfig.Models = make(map[string]config.TypeDef)
 
 	// Types
 	for typeName, typeDef := range tomlConfig.Types {
 		apiConfig.Types[typeName] = parseTypeDef(typeDef)
+	}
+
+	// Models
+	for typeName, typeDef := range tomlConfig.Models {
+		apiConfig.Models[typeName] = parseTypeDef(typeDef)
 	}
 
 	// Groups

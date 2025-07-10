@@ -14,6 +14,7 @@ type Api struct {
 	Middlewares []string           `json:"middlewares"`
 	Groups      []RouteGroup       `json:"groups"`
 	Types       map[string]TypeDef `json:"types"`
+	Models      map[string]TypeDef `json:"models"`
 }
 
 type Toml struct {
@@ -26,7 +27,8 @@ type Toml struct {
 		Middlewares []string `toml:"middlewares"`
 		Routes      []string `toml:"routes"`
 	} `toml:"groups"`
-	Types map[string]string `toml:"types"`
+	Types  map[string]string `toml:"types"`
+	Models map[string]string `toml:"models"`
 }
 
 type PackageManager struct {

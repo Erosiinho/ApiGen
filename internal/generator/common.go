@@ -41,15 +41,16 @@ func (g *ProjectGenerator) Generate(outputPath string) error {
 	mainConfig := config.NewMainConfig(projectName, g.ApiConfig.Middlewares, packageManager)
 	g.MainConfig = mainConfig
 	files := map[string]string{
-		"go.mod":                       g.generateGoMod(),
-		"main.go":                      g.generateMain(),
-		"internal/config/config.go":    g.generateConfig(),
-		"internal/models/types.go":     g.generateTypes(),
-		"internal/handlers/logic.go":   g.generateHandlers(),
-		"internal/middleware/logic.go": g.generateMiddleware(),
-		"internal/routes/routes.go":    g.generateRoutes(),
-		"README.md":                    g.generateReadme(),
-		".env.example":                 g.generateEnvExample(),
+		"go.mod":                        g.generateGoMod(),
+		"main.go":                       g.generateMain(),
+		"internal/config/config.go":     g.generateConfig(),
+		"internal/models/types.go":      g.generateTypes(),
+		"internal/models/models.go":     g.generateModels(),
+		"internal/handlers/logic.go":    g.generateHandlers(),
+		"internal/middlewares/logic.go": g.generateMiddleware(),
+		"internal/routes/routes.go":     g.generateRoutes(),
+		"README.md":                     g.generateReadme(),
+		".env.example":                  g.generateEnvExample(),
 	}
 
 	for filePath, content := range files {

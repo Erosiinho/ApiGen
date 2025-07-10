@@ -1,6 +1,6 @@
 services:
   apigen:
-    image: registry.ealb.fr/api-gen:latest
+    build : .
     ports:
       - "8081:8080"
     volumes:

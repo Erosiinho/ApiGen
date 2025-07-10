@@ -26,11 +26,14 @@ routes = [
     "GET /:id  -> GetPost | params:{id:int} | 200:Post, 404:Error"
 ]
 
-[types]
+[models]
 User = "id:int,name:string,email:string"
+Post = "id:int,title:string,description:string,date:string"
+
+[types]
 CreateUserRequest = "name:string,email:string"
 LoginRequest = "email:string,password:string"
+PostRequest = "title:string,description:string"
 AuthToken = "access_token:string,expires_in:int"
 Error = "message:string,code:int"
-PostRequest = "title:string,description:string"
-Post = "id:int,title:string,description:string,date:string"
+
