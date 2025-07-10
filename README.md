@@ -39,11 +39,16 @@ routes = [
     "POST /login -> Login | body:LoginRequest | 200:AuthToken,401:Error"
 ]
 
-# Type definitions
-[types]
+# Models definitions
+[models]
 User = "id:int,name:string,email:string"
+Post = "id:int,title:string,description:string,date:string"
+
+# Types definitions
+[types]
 CreateUserRequest = "name:string,email:string"
 LoginRequest = "email:string,password:string"
+PostRequest = "title:string,description:string"
 AuthToken = "access_token:string,expires_in:int"
 Error = "message:string,code:int"
 ```
@@ -136,7 +141,8 @@ apigen/
 ├── Dockerfile               # Docker configuration
 ├── docker-compose.yml       # Docker Compose setup
 ├── docker-build.sh          # Docker build script
-├── BuildAndStart.sh         # Local build script
+├── api.example.toml         # API configuration example
+├── internal/                # Internal logic code
 ├── config/                  # Configuration files (Docker)
 │   └── api.toml             # Your API configuration
 ├── generated/               # Generated projects (Docker output)

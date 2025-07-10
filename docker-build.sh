@@ -1,5 +1,5 @@
 #!/bin/bash
-# docker-build.sh - Docker version of BuildAndStart script
+# Docker entrypoint script
 
 set -e
 
