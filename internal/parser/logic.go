@@ -15,7 +15,7 @@ func ParseTomlConfig(data []byte, apiConfig *config.Api) error {
 	}
 
 	// Config
-	apiConfig.Name = tomlConfig.Name
+	apiConfig.Name = "myapi"
 	apiConfig.Version = tomlConfig.Version
 	apiConfig.BasePath = tomlConfig.BasePath
 	apiConfig.Middlewares = tomlConfig.Middlewares

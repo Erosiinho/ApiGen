@@ -12,7 +12,7 @@ func (g *ProjectGenerator) generateConfig() string {
 
 func (g *ProjectGenerator) generateTypes() string {
 	var builder strings.Builder
-	builder.WriteString("package models\n\n")
+	builder.WriteString("package types\n\n")
 
 	for typeName, typeDef := range g.ApiConfig.Types {
 		builder.WriteString(fmt.Sprintf("type %s struct {\n", typeName))
@@ -30,7 +30,7 @@ func (g *ProjectGenerator) generateTypes() string {
 
 func (g *ProjectGenerator) generateModels() string {
 	var builder strings.Builder
-	builder.WriteString("package models\n\n")
+	builder.WriteString("package types\n\n")
 
 	for typeName, typeDef := range g.ApiConfig.Models {
 		builder.WriteString(fmt.Sprintf("type %s struct {\n", typeName))

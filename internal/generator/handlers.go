@@ -17,7 +17,7 @@ import (
 
 	if len(g.ApiConfig.Types) > 0 {
 		projectName := strings.ToLower(g.ApiConfig.Name)
-		builder.WriteString(fmt.Sprintf("\t\"%s/internal/models\"\n", projectName))
+		builder.WriteString(fmt.Sprintf("\t\"%s/internal/types\"\n", projectName))
 	}
 
 	builder.WriteString(")\n\n" +
@@ -70,7 +70,7 @@ func (g *ProjectGenerator) generateHandler(route config.Route, groupName string,
 	}
 
 	if route.Body != "" {
-		builder.WriteString(fmt.Sprintf("\tvar req models.%s\n", route.Body))
+		builder.WriteString(fmt.Sprintf("\tvar req types.%s\n", route.Body))
 		builder.WriteString("\tif err := c.Bind(&req); err != nil {\n")
 		builder.WriteString("\t\treturn c.JSON(http.StatusBadRequest, map[string]string{\"error\": \"Invalid request body\"})\n")
 		builder.WriteString("\t}\n\n")
@@ -89,7 +89,7 @@ func (g *ProjectGenerator) generateHandler(route config.Route, groupName string,
 			if statusCode == "200" || statusCode == "201" {
 				if response.Type != "" && response.Type != "Error" {
 					builder.WriteString(fmt.Sprintf("\t// Example response\n"))
-					builder.WriteString(fmt.Sprintf("\tresponse := &models.%s{}\n", response.Type))
+					builder.WriteString(fmt.Sprintf("\tresponse := &types.%s{}\n", response.Type))
 					builder.WriteString(fmt.Sprintf("\treturn c.JSON(http.Status%s, response)\n", g.getHTTPStatusName(statusCode)))
 				} else {
 					builder.WriteString(fmt.Sprintf("\treturn c.JSON(http.Status%s, map[string]string{\"message\": \"Success\"})\n", g.getHTTPStatusName(statusCode)))
@@ -134,19 +134,19 @@ func (g *ProjectGenerator) generateSwaggerComments(route config.Route, groupName
 
 	// Body parameter
 	if route.Body != "" {
-		builder.WriteString(fmt.Sprintf("// @Param request body models.%s true \"Request body\"\n", route.Body))
+		builder.WriteString(fmt.Sprintf("// @Param request body types.%s true \"Request body\"\n", route.Body))
 	}
 
 	// Responses
 	for key, resp := range route.Response {
 		if resp.Type == "Error" {
-			builder.WriteString(fmt.Sprintf("// @Failure %s {object} models.%s\n", key, resp.Type))
+			builder.WriteString(fmt.Sprintf("// @Failure %s {object} types.%s\n", key, resp.Type))
 		} else {
 			prefix := ""
 			if resp.IsArray {
 				prefix = "[]"
 			}
-			builder.WriteString(fmt.Sprintf("// @Success %s {object} %smodels.%s\n", key, prefix, resp.Type))
+			builder.WriteString(fmt.Sprintf("// @Success %s {object} %stypes.%s\n", key, prefix, resp.Type))
 		}
 	}
 
