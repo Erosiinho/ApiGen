@@ -69,28 +69,28 @@ log_success "Project extracted to: /app/output/$OUTPUT_NAME"
 cd "/app/output/$OUTPUT_NAME"
 log_info "3. Setting up the generated project..."
 
-# 4. Initialize go module if needed
+# Initialize go module if needed
 if [ ! -f "go.mod" ]; then
     go mod init "$OUTPUT_NAME"
 fi
 
-# 5. Generate swagger documentation
+# 4. Generate swagger documentation
 log_info "4. Generating Swagger documentation..."
 swag init
 log_success "Swagger documentation generated"
 
-# 6. Install dependencies
+# 5. Install dependencies
 log_info "5. Installing project dependencies..."
 go mod tidy
 log_success "Dependencies installed"
 
-# 7. Copy .env file if exists
+# Copy .env file if exists
 if [ -f ".env.example" ]; then
     cp .env.example .env
     log_info "Environment file created from .env.example"
 fi
 
-# 8. Start the server
+# 6. Start the server
 log_info "6. Starting server..."
 log_success "Server starting! Will be accessible at:"
 log_success "  - API: http://localhost:8080"
