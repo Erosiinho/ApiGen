@@ -1,68 +1,87 @@
 package generator
 
 import (
-	"ApiGen/internal/data"
+	"ApiGen/internal/templates"
 	"fmt"
 	"strings"
 )
 
 func (g *ProjectGenerator) generateReadme() string {
-	var builder strings.Builder
+	var b strings.Builder
 
-	builder.WriteString(fmt.Sprintf("# %s\n\n", g.ApiConfig.Name))
-	builder.WriteString(fmt.Sprintf("Version: %s\n\n", g.ApiConfig.Version))
-	builder.WriteString("API automatically generated with the Go+Echo CLI generator.\n\n")
+	b.WriteString(fmt.Sprintf("# %s\n\n", g.ApiConfig.Name))
+	b.WriteString(fmt.Sprintf("Version: %s\n\n", g.ApiConfig.Version))
+	b.WriteString("API automatically generated with the Go + Echo CLI generator.\n\n")
 
-	builder.WriteString("## Installation\n\n")
-	builder.WriteString("```bash\n")
-	builder.WriteString("# Install dependencies\n")
-	builder.WriteString("go mod tidy\n\n")
-	builder.WriteString("# Copy the environment file\n")
-	builder.WriteString("cp .env.example .env\n\n")
-	builder.WriteString("# Start the server\n")
-	builder.WriteString("go run main.go\n")
-	builder.WriteString("```\n\n")
+	// Installation
+	b.WriteString("## Installation\n\n")
+	b.WriteString("```bash\n")
+	b.WriteString("# Install dependencies\n")
+	b.WriteString("go mod tidy\n\n")
+	b.WriteString("# Copy the environment file\n")
+	b.WriteString("cp .env.example .env\n\n")
+	b.WriteString("# Start the server\n")
+	b.WriteString("go run ./cmd/main.go\n")
+	b.WriteString("```\n\n")
 
-	builder.WriteString("## Project Structure\n\n")
-	builder.WriteString("```\n")
-	builder.WriteString(".\n")
-	builder.WriteString("├── main.go                    # Entry point\n")
-	builder.WriteString("├── internal/\n")
-	builder.WriteString("│   ├── config/               # Configuration\n")
-	builder.WriteString("│   ├── models/               # Types and structures\n")
-	builder.WriteString("│   ├── handlers/             # Route handlers\n")
-	builder.WriteString("│   ├── middleware/           # Custom middlewares\n")
-	builder.WriteString("│   └── routes/               # Route configuration\n")
-	builder.WriteString("├── .env.example              # Environment variables\n")
-	builder.WriteString("└── README.md\n")
-	builder.WriteString("```\n\n")
+	// Project structure
+	b.WriteString("## Project Structure\n\n")
+	b.WriteString("```\n")
+	b.WriteString(".\n")
+	b.WriteString("├── cmd/main.go\n")
+	b.WriteString("├── internal/\n")
+	b.WriteString("│   ├── config/\n")
+	b.WriteString("│   │   ├── server.go        # HTTP server configuration\n")
+	b.WriteString("│   │   ├── db.go            # Database configuration\n")
+	b.WriteString("│   │   └── gorm.go          # GORM connector and repositories\n")
+	b.WriteString("│   ├── http/\n")
+	b.WriteString("│   │   ├── controllers/     # HTTP controllers\n")
+	b.WriteString("│   │   ├── middlewares/     # Custom middlewares\n")
+	b.WriteString("│   │   └── routes/          # Route definitions\n")
+	b.WriteString("│   ├── services/            # Business logic\n")
+	b.WriteString("│   └── repositories/        # Data access layer\n")
+	b.WriteString("├── pkg/\n")
+	b.WriteString("│   └── types/               # Shared types and models\n")
+	b.WriteString("├── .env.example\n")
+	b.WriteString("├── README.md\n")
+	b.WriteString("```\n\n")
 
-	builder.WriteString("## API Endpoints\n\n")
-
+	// API Endpoints
+	b.WriteString("## API Endpoints\n\n")
 	for _, group := range g.ApiConfig.Groups {
-		builder.WriteString(fmt.Sprintf("### %s\n\n", strings.Title(group.Name)))
+		b.WriteString(fmt.Sprintf("### %s\n\n", strings.Title(group.Name)))
 		for _, route := range group.Routes {
-			builder.WriteString(fmt.Sprintf("- `%s %s%s` - %s\n",
+			b.WriteString(fmt.Sprintf(
+				"- `%s %s%s` – %s\n",
 				strings.ToUpper(route.Method),
 				group.Prefix,
 				route.Path,
-				route.Description))
+				route.Description,
+			))
 		}
-		builder.WriteString("\n")
+		b.WriteString("\n")
 	}
 
-	builder.WriteString("## Environment Variables\n\n")
-	builder.WriteString("| Variable | Description | Default |\n")
-	builder.WriteString("|----------|-------------|--------|\n")
-	builder.WriteString("| PORT | Server port | 8080 |\n\n")
+	// Environment variables
+	b.WriteString("## Environment Variables\n\n")
+	b.WriteString("| Variable | Description | Default |\n")
+	b.WriteString("|----------|-------------|---------|\n")
+	b.WriteString("| PORT | HTTP server port | 8080 |\n")
+	b.WriteString("| DB_HOST | Database host | localhost |\n")
+	b.WriteString("| DB_PORT | Database port | 5432 |\n")
+	b.WriteString("| DB_NAME | Database name | myapp |\n")
+	b.WriteString("| DB_USER | Database user | user |\n")
+	b.WriteString("| DB_PASSWORD | Database password | password |\n\n")
 
-	builder.WriteString("## Development\n\n")
-	builder.WriteString("Handlers are generated with TODO comments. ")
-	builder.WriteString("Implement your business logic in the handlers files.\n\n")
+	// Development notes
+	b.WriteString("## Development\n\n")
+	b.WriteString("Controllers and services are generated with TODO comments. ")
+	b.WriteString("Implement your business logic in the service layer, ")
+	b.WriteString("and keep controllers thin.\n\n")
 
-	return builder.String()
+	return b.String()
 }
 
 func (g *ProjectGenerator) generateEnvExample() string {
-	return data.Env
+	return templates.Env
 }

@@ -40,6 +40,7 @@ type PackageManager struct {
 	EchoMiddleware string
 	Dotenv         string
 	Swagger        string
+	Fmt            string
 }
 
 type RouteGroup struct {

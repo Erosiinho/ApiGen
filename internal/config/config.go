@@ -19,5 +19,6 @@ func NewPackageManager() *PackageManager {
 		Dotenv:         envPackage,
 		Log:            logPackage,
 		Swagger:        swaggerPackage,
+		Fmt:            fmtPackage,
 	}
 }

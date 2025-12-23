@@ -55,44 +55,17 @@ Error = "message:string,code:int"
 
 ## 🛠️ Installation & Usage
 
-### 🐳 Method 1: Docker (Recommended)
-
-#### Quick Start
-```bash
-# 1. Create necessary directories
-mkdir -p config generated
-
-# 2. Copy your configuration file
-cp api.example.toml config/api.toml
-
-# 3. Build and start with Docker Compose
-docker compose up --build -d
-```
-
-Your generated API will be available at:
-- **API**: http://localhost:8081
-- **Swagger Documentation**: http://localhost:8081/swagger/index.html
-- **Generated Project**: `./generated/myapi/`
-
-#### Docker Environment Variables
-You can customize the generation process using environment variables in `docker-compose.yml`:
-
-```yaml
-environment:
-  - CONFIG_FILE=api.toml      # Your TOML config file name
-  - OUTPUT_NAME=myapi         # Generated project name
-```
-
----
-
-### 🖥️ Method 2: Local Development
-
 #### 1. Install dependencies
 ```bash
 go mod tidy
 ```
 
-#### 2. Build the executable
+#### 2. Install swag
+```bash
+go install github.com/swaggo/swag/cmd/swag@latest
+```
+
+#### 3. Build the executable
 **Linux/macOS:**
 ```bash
 go build -o ApiGen cmd/main.go
@@ -103,7 +76,7 @@ go build -o ApiGen cmd/main.go
 go build -o ApiGen.exe cmd/main.go
 ```
 
-#### 3. Generate your Echo server
+#### 4. Generate your Echo server
 ```bash
 # Linux/macOS
 ./ApiGen -config <file.toml> -output <output.zip>
@@ -112,20 +85,20 @@ go build -o ApiGen.exe cmd/main.go
 ApiGen.exe -config <file.toml> -output <output>.zip
 ```
 
-#### 4. Extract the generated server
+#### 5. Extract the generated server
 ```bash
 # Unzip the generated project
 unzip output/<output.zip>
 cd <output>
 ```
 
-#### 5. Generate swagger documentation
+#### 6. Generate swagger documentation
 ```bash
-go get -u github.com/swaggo/swag/cmd/swag
-swag init
+go get github.com/swaggo/swag@latest
+swag init --dir cmd,internal,pkg --output ./docs
 ```
 
-#### 6. Fetch dependencies & run server
+#### 7. Fetch dependencies & run server
 ```bash
 go mod tidy
 go run main.go
@@ -154,14 +127,20 @@ apigen/
 The generated project includes:
 ```
 your-api/
-├── main.go                   # Entrypoint
-├── docs/                     # Swagger docs
+├── cmd/main.go
 ├── internal/
-│   ├── config/               # Configuration
-│   ├── models/               # Types & structures
-│   ├── handlers/             # Routes handlers
-│   ├── middleware/           # Custom middlewares
-│   └── routes/               # Routes configuration
-├── .env.example              # Environment variables
-└── README.md                 # Project documentation
+│   ├── config/
+│   │   ├── server.go        # HTTP server configuration
+│   │   ├── db.go            # Database configuration
+│   │   └── gorm.go          # GORM connector and repositories
+│   ├── http/
+│   │   ├── controllers/     # HTTP controllers
+│   │   ├── middlewares/     # Custom middlewares
+│   │   └── routes/          # Route definitions
+│   ├── services/            # Business logic
+│   └── repositories/        # Data access layer
+├── pkg/
+│   └── types/               # Shared types and models
+├── .env.example
+├── README.md
 ```

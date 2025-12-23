@@ -9,5 +9,6 @@ const (
 	strConvPackage        = "strconv"
 	osPackage             = "os"
 	logPackage            = "log"
+	fmtPackage            = "fmt"
 	swaggerPackage        = "github.com/swaggo/echo-swagger"
 )

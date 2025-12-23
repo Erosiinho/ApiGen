@@ -1,64 +1,93 @@
 package generator
 
 import (
+	"ApiGen/internal/config"
 	"fmt"
 	"strings"
 )
 
-func (g *ProjectGenerator) generateRoutes() string {
-	var builder strings.Builder
-	projectName := strings.ToLower(g.ApiConfig.Name)
-
-	builder.WriteString(fmt.Sprintf(`package routes
-
-import (
-	"%s"
-	"%s"
-`, g.MainConfig.Packages.Echo, g.MainConfig.Packages.Swagger))
-	builder.WriteString(fmt.Sprintf("\t\"%s/internal/config\"\n", projectName))
-	builder.WriteString(fmt.Sprintf("\t\"%s/internal/handlers\"\n", projectName))
-	builder.WriteString(fmt.Sprintf("\t\"%s/internal/middlewares\"\n", projectName))
-	builder.WriteString(fmt.Sprintf("\t_ \"%s/docs\" // Import generated docs\n", projectName))
-	builder.WriteString(")\n\n")
-
-	builder.WriteString("func SetupRoutes(e *echo.Echo, cfg *config.Config) {\n")
-
-	builder.WriteString("\t// Swagger documentation\n")
-	builder.WriteString("\te.GET(\"/swagger/*\", echoSwagger.WrapHandler)\n\n")
-
-	builder.WriteString(fmt.Sprintf("\t// Groupe API principal avec le base path: %s\n", g.ApiConfig.BasePath))
-	builder.WriteString(fmt.Sprintf("\tapi := e.Group(\"%s\")\n\n", g.ApiConfig.BasePath))
+func (g *ProjectGenerator) generateRouters() map[string]string {
+	files := make(map[string]string)
 
 	for _, group := range g.ApiConfig.Groups {
-		builder.WriteString(fmt.Sprintf("\t// Groupe %s\n", group.Name))
-		builder.WriteString(fmt.Sprintf("\t%sGroup := api.Group(\"%s\")\n", group.Name, group.Prefix))
+		filename := fmt.Sprintf(
+			"internal/http/routes/%s.go",
+			strings.ToLower(group.Name),
+		)
 
-		if len(group.Middlewares) > 0 {
-			for _, mw := range group.Middlewares {
-				middlewareName := strings.Title(mw) + "Middleware"
-				builder.WriteString(fmt.Sprintf("\t%sGroup.Use(middleware.%s())\n", group.Name, middlewareName))
-			}
-		}
-
-		builder.WriteString("\n")
-
-		for _, route := range group.Routes {
-			method := strings.ToUpper(route.Method)
-			builder.WriteString(fmt.Sprintf("\t// %s - %s\n", route.Handler, route.Description))
-			builder.WriteString(fmt.Sprintf("\t%sGroup.%s(\"%s\", handlers.%s) // %s %s%s\n",
-				group.Name,
-				strings.ToUpper(method),
-				route.Path,
-				route.Handler,
-				method,
-				group.Prefix,
-				route.Path))
-		}
-		builder.WriteString("\n")
+		files[filename] = g.generateRouter(group)
 	}
 
-	builder.WriteString("}\n")
-	return builder.String()
+	return files
+}
+
+func (g *ProjectGenerator) generateRouter(group config.RouteGroup) string {
+	var b strings.Builder
+
+	name := ToPascalSingular(group.Name)
+	routerName := name + "Router"
+	controllerName := name + "Controller"
+
+	// package + imports
+	b.WriteString(fmt.Sprintf(`package routes
+
+	import (
+		"%s/internal/http/controllers"
+		"%s"
+	`, g.MainConfig.ProjectName, g.MainConfig.Packages.Echo))
+
+	if len(group.Middlewares) > 0 {
+		b.WriteString(fmt.Sprintf(`"%s/internal/http/middlewares"`, g.MainConfig.ProjectName))
+	}
+	b.WriteString(")\n")
+
+	// struct
+	b.WriteString(fmt.Sprintf(`type %s struct {
+	controller *controllers.%s
+	}
+	`, routerName, controllerName))
+
+	// constructor
+	b.WriteString(fmt.Sprintf(`func New%s(controller *controllers.%s) *%s {
+		return &%s{controller: controller}
+	}
+	`, routerName, controllerName, routerName, routerName))
+
+	// RegisterRoutes
+	b.WriteString(fmt.Sprintf(`
+	func (r *%s) RegisterRoutes(e *echo.Group) {
+		g := e.Group("%s")
+	`,
+		routerName,
+		group.Prefix,
+	))
+
+	// middlewares du group
+	for _, mw := range group.Middlewares {
+		if mw == "logger" || mw == "recovery" {
+			continue
+		}
+		b.WriteString(fmt.Sprintf(
+			"\tg.Use(middlewares.%sMiddleware())\n",
+			strings.Title(mw),
+		))
+	}
+
+	b.WriteString("\n")
+
+	// routes
+	for _, route := range group.Routes {
+		b.WriteString(fmt.Sprintf(
+			"\tg.%s(\"%s\", r.controller.%s)\n",
+			strings.ToUpper(route.Method),
+			route.Path,
+			route.Handler,
+		))
+	}
+
+	b.WriteString("}\n")
+
+	return formatGo(b.String())
 }
 
 func (g *ProjectGenerator) convertTypeToSwagger(goType string) string {
@@ -74,38 +103,4 @@ func (g *ProjectGenerator) convertTypeToSwagger(goType string) string {
 	default:
 		return "string"
 	}
-}
-
-func (g *ProjectGenerator) generateMiddleware() string {
-	var builder strings.Builder
-
-	builder.WriteString(fmt.Sprintf(`package middleware
-import (
-	"%s"
-)
-
-`, g.MainConfig.Packages.Echo))
-
-	middlewares := make(map[string]bool)
-	for _, group := range g.ApiConfig.Groups {
-		for _, mw := range group.Middlewares {
-			middlewares[mw] = true
-		}
-	}
-
-	for middlewareName := range middlewares {
-		functionName := strings.Title(middlewareName) + "Middleware"
-
-		builder.WriteString(fmt.Sprintf("// %s - Middleware %s\n", functionName, middlewareName))
-		builder.WriteString(fmt.Sprintf("func %s() echo.MiddlewareFunc {\n", functionName))
-		builder.WriteString(fmt.Sprintf(`    return func(next echo.HandlerFunc) echo.HandlerFunc {
-        return func(c echo.Context) error {
-            // TODO: Implement %s middleware logic
-            return next(c)
-        }
-    }`, middlewareName))
-		builder.WriteString("\n}\n\n")
-	}
-
-	return builder.String()
 }

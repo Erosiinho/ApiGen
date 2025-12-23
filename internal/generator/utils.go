@@ -1,5 +1,10 @@
 package generator
 
+import (
+	"go/format"
+	"strings"
+)
+
 func (g *ProjectGenerator) convertJSONTypeToGo(jsonType string) string {
 	switch jsonType {
 	case "string":
@@ -28,4 +33,19 @@ func (g *ProjectGenerator) getHTTPStatusName(code string) string {
 		return name
 	}
 	return "OK"
+}
+
+func ToPascalSingular(name string) string {
+	if strings.HasSuffix(name, "s") {
+		name = name[:len(name)-1]
+	}
+	return strings.Title(name)
+}
+
+func formatGo(code string) string {
+	formatted, err := format.Source([]byte(code))
+	if err != nil {
+		return code
+	}
+	return string(formatted)
 }

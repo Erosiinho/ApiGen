@@ -15,7 +15,7 @@ func ParseTomlConfig(data []byte, apiConfig *config.Api) error {
 	}
 
 	// Config
-	apiConfig.Name = "myapi"
+	apiConfig.Name = tomlConfig.Name
 	apiConfig.Version = tomlConfig.Version
 	apiConfig.BasePath = tomlConfig.BasePath
 	apiConfig.Middlewares = tomlConfig.Middlewares
@@ -103,7 +103,17 @@ func parseRoute(routeStr string) (config.Route, error) {
 		return route, fmt.Errorf("invalid method/path format: %s", methodPath)
 	}
 	route.Method = strings.ToUpper(methodPathSplit[0])
-	route.Path = methodPathSplit[1]
+	path := methodPathSplit[1]
+
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+
+	if path == "/" {
+		route.Path = ""
+	} else {
+		route.Path = path
+	}
 	route.Handler = strings.TrimSpace(methodPathParts[1])
 
 	// body / params / query / responses

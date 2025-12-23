@@ -2,7 +2,7 @@ package generator
 
 import (
 	"ApiGen/internal/config"
-	"ApiGen/internal/data"
+	"ApiGen/internal/templates"
 	"archive/zip"
 	"bytes"
 	"fmt"
@@ -42,15 +42,43 @@ func (g *ProjectGenerator) Generate(outputPath string) error {
 	g.MainConfig = mainConfig
 	files := map[string]string{
 		"go.mod":                              g.generateGoMod(),
-		"main.go":                             g.generateMain(),
-		"internal/config/config.go":           g.generateConfig(),
-		"internal/types/types.go":             g.generateTypes(),
-		"internal/types/models.go":            g.generateModels(),
-		"internal/handlers/handlers.go":       g.generateHandlers(),
-		"internal/middlewares/middlewares.go": g.generateMiddleware(),
-		"internal/routes/routes.go":           g.generateRoutes(),
+		"cmd/main.go":                         g.generateMain(),
+		"docker-compose.yml":                  g.generateDockerCompose(),
+		"Dockerfile":                          g.generateDockerfile(),
+		"internal/config/server.go":           g.generateServerConfig(),
+		"internal/config/db.go":               g.generateDbConfig(),
+		"internal/config/gorm.go":             g.generateGormConfig(),
+		"internal/repositories/manager.go":    g.generateRepositoryManager(),
+		"internal/repositories/interfaces.go": g.generateRepositoryInterfaces(),
+		"pkg/types/types.go":                  g.generateTypes(),
+		"pkg/types/models.go":                 g.generateModels(),
 		"README.md":                           g.generateReadme(),
 		".env.example":                        g.generateEnvExample(),
+	}
+
+	// middlewares
+	for path, content := range g.generateCustomMiddlewares() {
+		files[path] = content
+	}
+
+	// controllers
+	for path, content := range g.generateControllers() {
+		files[path] = content
+	}
+
+	// routers
+	for path, content := range g.generateRouters() {
+		files[path] = content
+	}
+
+	// services
+	for path, content := range g.generateServices() {
+		files[path] = content
+	}
+
+	// repositories
+	for path, content := range g.generateGormRepositories() {
+		files[path] = content
 	}
 
 	for filePath, content := range files {
@@ -108,7 +136,7 @@ go %s
 func (g *ProjectGenerator) generateMain() string {
 	swaggerAnnotations := g.generateSwaggerGlobalAnnotations()
 
-	result, _ := g.executeTemplate(data.Main, g.MainConfig)
+	result, _ := g.executeTemplate(templates.Main, g.MainConfig)
 
 	return swaggerAnnotations + result
 }
