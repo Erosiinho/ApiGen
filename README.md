@@ -11,7 +11,6 @@ ApiGen is a code generator that automatically creates a complete REST API skelet
 
 ## 📋 Prerequisites
 - Go 1.24+ (for local development)
-- Docker & Docker Compose (for containerized usage)
 - Basic knowledge of Go and REST APIs
 
 ## ⚙️ Configuration
@@ -111,9 +110,6 @@ The swagger documentation is accessible at: http://localhost:8080/swagger/index.
 ### Generator Structure
 ```
 apigen/
-├── Dockerfile               # Docker configuration
-├── docker-compose.yml       # Docker Compose setup
-├── docker-build.sh          # Docker build script
 ├── api.example.toml         # API configuration example
 ├── internal/                # Internal logic code
 ├── config/                  # Configuration files (Docker)
